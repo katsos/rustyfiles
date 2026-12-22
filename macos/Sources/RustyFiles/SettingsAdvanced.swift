@@ -369,6 +369,12 @@ extension SettingsContent {
 
     static func advancedRows() -> [SettingsRow] {
         let login = SMAppService.mainApp.status == .enabled
+        // typed on their own: Swift before 6.2 gives up on the whole list with these inside it
+        // the key HyperSearch holds is not offered here, nor this one there
+        let openKeys: [(String, String)] = [("", String(localized: "None"))]
+            + GlobalHotKey.choices.filter { !AppSettings.hyperSearch || $0.id != AppSettings.hyperSearchHotKey }.map { ($0.id, $0.title) }
+        let searchKeys: [(String, String)] = GlobalHotKey.searchChoices.filter { $0.id != AppSettings.globalHotKey }.map { ($0.id, $0.title) }
+        let copyLimits: [(String, String)] = [("0", String(localized: "No limit"))] + [5, 10, 20, 50, 100, 200].map { ("\($0)", "\($0) MB/s") }
         return [
             .section(String(localized: "Starting and closing")),
             .card(
@@ -398,9 +404,7 @@ extension SettingsContent {
                 title: String(localized: "Shortcut that opens rustyfiles from any app"),
                 detail: String(localized: "Like Win+E on Windows: a new window at Home, whatever app is in front."), icon: "keyboard",
                 control: .choice(
-                    // the key HyperSearch holds is not offered here, nor this one there
-                    options: [("", String(localized: "None"))]
-                        + GlobalHotKey.choices.filter { !AppSettings.hyperSearch || $0.id != AppSettings.hyperSearchHotKey }.map { ($0.id, $0.title) },
+                    options: openKeys,
                     get: { AppSettings.globalHotKey }, set: { AppSettings.globalHotKey = $0 })),
             .card(
                 title: "HyperSearch",
@@ -411,7 +415,7 @@ extension SettingsContent {
                 title: String(localized: "Shortcut that opens HyperSearch"),
                 detail: String(localized: "It works from any app while rustyfiles is running."), icon: "keyboard",
                 control: .choice(
-                    options: GlobalHotKey.searchChoices.filter { $0.id != AppSettings.globalHotKey }.map { ($0.id, $0.title) },
+                    options: searchKeys,
                     get: { AppSettings.hyperSearchHotKey }, set: { AppSettings.hyperSearchHotKey = $0 })),
             .card(
                 title: String(localized: "Open disks when they're connected"),
@@ -455,7 +459,7 @@ extension SettingsContent {
             .card(
                 title: String(localized: "Copy speed limit"), detail: String(localized: "So copies to a network share or a USB stick leave room for everything else."), icon: "gauge",
                 control: .choice(
-                    options: [("0", String(localized: "No limit"))] + [5, 10, 20, 50, 100, 200].map { ("\($0)", "\($0) MB/s") },
+                    options: copyLimits,
                     get: { "\(AppSettings.copyLimit)" }, set: { AppSettings.copyLimit = Int($0) ?? 0 })),
             .section(String(localized: "Tools")),
             .card(

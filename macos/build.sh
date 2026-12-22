@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
-# The app runs on macOS 26 and later; the Rust core's C parts (zstd, …) must be built for it too.
-export MACOSX_DEPLOYMENT_TARGET=26.0
+# The app runs on macOS 15 and later; the Rust core's C parts (zstd, …) must be built for it too.
+export MACOSX_DEPLOYMENT_TARGET=15.0
 SWIFT_SRC=macos/Sources
 
 # rf-mac is a workspace of its own (the root workspace is the Windows app's); its build goes
@@ -30,7 +30,7 @@ fi
 
 echo "==> Swift bindings"
 cargo run -q --release "${RF_MAC[@]}" --bin uniffi-bindgen -- generate \
-    --library target/mac/release/librf_mac.dylib --language swift --out-dir target/mac/uniffi-swift
+    --metadata-no-deps --library target/mac/release/librf_mac.dylib --language swift --out-dir target/mac/uniffi-swift
 mkdir -p "$SWIFT_SRC/RustyFiles/Generated" "$SWIFT_SRC/rf_macFFI/include"
 cp target/mac/uniffi-swift/rf_mac.swift "$SWIFT_SRC/RustyFiles/Generated/RustCore.swift"
 cp target/mac/uniffi-swift/rf_macFFI.h "$SWIFT_SRC/rf_macFFI/include/rf_macFFI.h"

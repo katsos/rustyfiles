@@ -396,7 +396,7 @@ private final class PalettePanel: NSPanel {
 
 /// The palette's glass card (HyperSearch's too).
 final class PaletteBackground: NSView {
-    private let glass = NSGlassEffectView()
+    private let glass = GlassView()
 
     override init(frame: NSRect) {
         super.init(frame: frame)

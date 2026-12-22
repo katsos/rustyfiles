@@ -344,7 +344,8 @@ enum SelfTest {
             let darkWallpaper = Palette.hex(0x1E1E1E)
             let whiteBg = Palette.hex(0xFFFFFF)
 
-            for mat in AppSettings.Material.allCases {
+            // macOS 15 has no glass, so there is no glass window to check there
+            for mat in AppSettings.Material.allCases where mat != .glass || GlassView.isAvailable {
                 d.set(mat.rawValue, forKey: "material")
                 Palette.invalidate()
                 let p = Palette.of(lightHost)

@@ -363,6 +363,7 @@ enum SettingsContent {
     }
 
     static func appearancePool() -> [SettingsRow] {
+            let glass: [(String, String)] = GlassView.isAvailable ? [("glass", String(localized: "Liquid Glass"))] : []
             return [
                 .card(
                     title: String(localized: "Theme"), detail: nil, icon: "sun-moon",
@@ -375,10 +376,10 @@ enum SettingsContent {
                         set: { AppSettings.theme = AppSettings.Theme(rawValue: $0) ?? .system })),
                 .card(
                     title: String(localized: "Window material"),
-                    detail: String(localized: "Liquid Glass: the screen behind shows through glass. Translucent: the window takes the desktop’s tone. Solid: no transparency, like Finder."),
+                    detail: !GlassView.isAvailable ? nil : String(localized: "Liquid Glass: the screen behind shows through glass. Translucent: the window takes the desktop’s tone. Solid: no transparency, like Finder."),
                     icon: "app-window",
                     control: .choice(
-                        options: [("glass", String(localized: "Liquid Glass")), ("finder", String(localized: "Translucent")), ("solid", String(localized: "Solid"))],
+                        options: glass + [("finder", String(localized: "Translucent")), ("solid", String(localized: "Solid"))],
                         get: { AppSettings.material.rawValue },
                         set: { AppSettings.material = AppSettings.Material(rawValue: $0) ?? .glass })),
             ] + (AppSettings.isGlass ? [

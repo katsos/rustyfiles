@@ -148,7 +148,11 @@ enum AppSettings {
     }
 
     static var material: Material {
-        get { get("material", .glass) }
+        get {
+            // macOS 15 has no Liquid Glass: the translucent material stands in, the choice is kept
+            let chosen = get("material", Material.glass)
+            return chosen == .glass && !GlassView.isAvailable ? .finder : chosen
+        }
         set { set(newValue.rawValue, "material") }
     }
 
